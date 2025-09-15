@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Ray Lewis Push-Up Deck</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #111; color: #fff; margin: 0; padding: 0; }
+    h1 { font-size: 6vw; margin-top: 20px; }
+    p { font-size: 4vw; }
+    button { padding: 15px 30px; font-size: 5vw; margin: 10px; cursor: pointer; border-radius: 10px; background-color: #222; color: #fff; border: none; }
+    .card { font-size: 8vw; margin: 20px; }
+    .card img { width: 60vw; max-width: 300px; height: auto; margin: 20px 0; border-radius: 10px; }
+    #remaining, #timer, #bestTime { font-size: 4vw; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Ray Lewis Push-Up Deck</h1>
+  <p>Click the button to draw a card and do the push-ups!</p>
+  <button onclick="drawCard()">Draw Card</button>
+  <button onclick="resetDeck()">Reset Deck</button>
+  <div class="card" id="card"></div>
+  <div id="remaining"></div>
+  <div id="timer">Time: 0s</div>
+  <div id="bestTime">Best Time: --</div>
+
+  <script>
+    const useImages = true;
+    const suits = ['spades','hearts','diamonds','clubs'];
+    const symbols = ['♠','♥','♦','♣'];
+    const values = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    let deck = [];
+    let timerInterval;
+    let startTime = null;
+    let elapsed = 0;
+
+    function buildDeck() {
+      deck = [];
+      for (let s of suits) for (let v of values) deck.push({value:v, suit:s});
+      elapsed=0; startTime=null; clearInterval(timerInterval);
+      document.getElementById("timer").innerHTML = `Time: 0s`;
+    }
+
+    function cardValue(v){if(v==='A')return 1;if(v==='J')return 11;if(v==='Q')return 12;if(v==='K')return 13;return parseInt(v);}
+
+    function startTimer(){if(!startTime){startTime=Date.now();timerInterval=setInterval(()=>{elapsed=Math.floor((Date.now()-startTime)/1000);document.getElementById("timer").innerHTML=`Time: ${elapsed}s`;},1000);}}
+
+    function drawCard(){
+      startTimer();
+      if(deck.length===0){
+        clearInterval(timerInterval);
+        document.getElementById("card").innerHTML="Deck complete! Beast mode finished 💪";
+        document.getElementById("remaining").innerHTML="";
+        let best=localStorage.getItem('bestTime');
+        if(!best||elapsed<best){localStorage.setItem('bestTime',elapsed);document.getElementById("bestTime").innerHTML=`Best Time: ${elapsed}s`;}
+        return;
+      }
+      let index=Math.floor(Math.random()*deck.length);
+      let card=deck.splice(index,1)[0];
+      let reps=cardValue(card.value);
+      if(useImages){
+        let suitLetter=card.suit.charAt(0).toUpperCase();
+        let imgCode=card.value==='10'?'0':card.value;
+        let imgUrl=`https://deckofcardsapi.com/static/img/${imgCode}${suitLetter}.png`;
+        document.getElementById("card").innerHTML=`<img src="${imgUrl}" alt="${card.value}${card.suit}"><p>${reps} push-ups</p>`;
+      }else{
+        let suitSymbol=symbols[suits.indexOf(card.suit)];
+        document.getElementById("card").innerHTML=`${card.value}${suitSymbol} → ${reps} push-ups`;
+      }
+      document.getElementById("remaining").innerHTML=`${deck.length} cards left`;
+    }
+
+    function resetDeck(){
+      buildDeck();
+      document.getElementById("card").innerHTML="";
+      document.getElementById("remaining").innerHTML=`${deck.length} cards left`;
+      let best=localStorage.getItem('bestTime');
+      document.getElementById("bestTime").innerHTML=best?`Best Time: ${best}s`:"Best Time: --";
+    }
+
+    buildDeck();
+    document.getElementById("remaining").innerHTML=`${deck.length} cards left`;
+    let best=localStorage.getItem('bestTime');
+    document.getElementById("bestTime").innerHTML=best?`Best Time: ${best}s`:"Best Time: --";
+  </script>
+</body>
+</html>
